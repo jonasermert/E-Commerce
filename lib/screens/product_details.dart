@@ -56,7 +56,7 @@ class ProductDetailsState extends State<ProductDetails> {
                 children: [
                   const Icon(Icons.star, color: Colors.deepOrange, size: 16),
                   const SizedBox(width: 4),
-                  Text("${widget.product["rating"]["rate"].toString()}"),
+                  Text(widget.product["rating"]["rate"].toString()),
                   const SizedBox(width: 4),
                   Text(
                     "${widget.product["rating"]["count"].toString()} reviews",
