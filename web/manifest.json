@@ -1,11 +1,11 @@
 {
-    "name": "ecommerce",
-    "short_name": "ecommerce",
+    "name": "E-Commerce",
+    "short_name": "E-Commerce",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "An ecommerce app",
+    "background_color": "#212121",
+    "theme_color": "#FF5722",
+    "description": "Browse sample products, filter categories and manage a local shopping cart. Demo only.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
