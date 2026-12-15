@@ -15,6 +15,7 @@ class ProductDetailsState extends State<ProductDetails> {
   Future<void> addToCart() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('product_id_${widget.product["id"]}', quantity);
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('${widget.product["title"]} added to cart'),
@@ -38,6 +39,7 @@ class ProductDetailsState extends State<ProductDetails> {
                 widget.product["image"],
                 width: double.infinity,
                 height: 300,
+                errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
                 fit: BoxFit.contain,
               ),
               const SizedBox(height: 16),
@@ -54,10 +56,10 @@ class ProductDetailsState extends State<ProductDetails> {
                 children: [
                   const Icon(Icons.star, color: Colors.deepOrange, size: 16),
                   const SizedBox(width: 4),
-                  Text("\$${widget.product["rating"]["rate"].toString()}"),
+                  Text("${widget.product["rating"]["rate"].toString()}"),
                   const SizedBox(width: 4),
                   Text(
-                    "\$${widget.product["rating"]["count"].toString()} reviews",
+                    "${widget.product["rating"]["count"].toString()} reviews",
                   ),
                 ],
               ),
@@ -70,7 +72,7 @@ class ProductDetailsState extends State<ProductDetails> {
               Row(
                 children: [
                   ElevatedButton(
-                    onPressed: () {
+                    onPressed: quantity == 1 ? null : () {
                       setState(() {
                         quantity--;
                       });
@@ -115,7 +117,13 @@ class ProductDetailsState extends State<ProductDetails> {
                 children: [
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Demo only. No order will be placed.'),
+                          ),
+                        );
+                      },
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         shape: RoundedRectangleBorder(
