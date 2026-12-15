@@ -15,6 +15,7 @@ class UsersList extends StatefulWidget {
 
 class UsersListState extends State<UsersList> {
   List<dynamic> users = [];
+  bool _failed = false;
 
   @override
   void initState() {
@@ -23,18 +24,31 @@ class UsersListState extends State<UsersList> {
   }
 
   Future<void> _fetchUsers() async {
-    final fetchedUsers = await EcommerceServices().fetchUsers();
-
-    setState(() {
-      users = fetchedUsers;
-    });
+    if (_failed) setState(() => _failed = false);
+    try {
+      final fetched = await EcommerceServices().fetchUsers();
+      if (!mounted) return;
+      setState(() {
+        users = fetched;
+        _failed = users.isEmpty;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const CustomAppBar(title: "Users"),
-      body: users.isEmpty
+      body: _failed
+          ? Center(
+              child: OutlinedButton(
+                onPressed: _fetchUsers,
+                child: const Text('Users unavailable. Try again'),
+              ),
+            )
+          : users.isEmpty
           ? Skeletonizer(
               enabled: true,
               child: GridView.builder(
