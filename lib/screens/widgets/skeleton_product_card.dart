@@ -12,10 +12,10 @@ class SkeletonProductCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Container(width: 150, height: 150, color: Colors.grey[300]),
-            const SizedBox(height: 8),
+            Expanded(child: Container(height: 150, color: Colors.grey[300])),
+            const SizedBox(width: 8),
             Container(width: 100, height: 20, color: Colors.grey[300]),
-            const SizedBox(height: 8),
+            const SizedBox(width: 8),
             Row(
               children: [
                 const Icon(Icons.star, color: Colors.amber, size: 16),

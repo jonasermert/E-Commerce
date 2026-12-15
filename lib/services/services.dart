@@ -3,31 +3,17 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class EcommerceServices {
-  final String BASE_URL = "https://fakestoreapi.com";
+  Future<List<dynamic>> fetchProducts() => _fetch('/products');
 
-  Future<List<dynamic>> fetchProducts() async {
-    try {
-      final response = await http.get(Uri.parse('${BASE_URL}/products'));
-      if (response.statusCode == 200) {
-        return jsonDecode(response.body) as List<dynamic>;
-      } else {
-        throw Exception('Failed to load');
-      }
-    } catch (e) {
-      throw Exception(e.toString());
-    }
-  }
+  Future<List<dynamic>> fetchUsers() => _fetch('/users');
 
-  Future<List<dynamic>> fetchUsers() async {
-    try {
-      final response = await http.get(Uri.parse('${BASE_URL}/users'));
-      if (response.statusCode == 200) {
-        return jsonDecode(response.body) as List<dynamic>;
-      } else {
-        throw Exception('Failed to load');
-      }
-    } catch (e) {
-      throw Exception(e.toString());
+  Future<List<dynamic>> _fetch(String path) async {
+    final response = await http
+        .get(Uri.https('fakestoreapi.com', path))
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw http.ClientException('Request failed (${response.statusCode})');
     }
+    return jsonDecode(response.body) as List<dynamic>;
   }
 }

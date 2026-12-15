@@ -19,6 +19,7 @@ class ProductCard extends StatelessWidget {
               fit: BoxFit.contain,
               height: 150,
               width: 130,
+              errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
             ),
             const SizedBox(width: 8),
             Expanded(

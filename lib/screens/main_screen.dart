@@ -11,23 +11,35 @@ class MainScreen extends StatefulWidget {
 }
 
 class MainScreenState extends State<MainScreen> {
-  PageController _pageController = PageController(initialPage: 0);
+  final _pageController = PageController();
+  bool _catalogFailed = false;
   int _selectedIndex = 0;
   List<dynamic> _products = [];
 
   @override
   void initState() {
-    fetchProducts();
     super.initState();
+    _fetchProducts();
   }
 
-  fetchProducts() async {
-    EcommerceServices services = EcommerceServices();
-    _products = await services.fetchProducts();
-    setState(() {
-      _products;
-    });
-    print(_products.toString());
+  Future<void> _fetchProducts() async {
+    if (_catalogFailed) setState(() => _catalogFailed = false);
+    try {
+      final products = await EcommerceServices().fetchProducts();
+      if (!mounted) return;
+      setState(() {
+        _products = products;
+        _catalogFailed = products.isEmpty;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _catalogFailed = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   @override
@@ -46,17 +58,21 @@ class MainScreenState extends State<MainScreen> {
           ),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Users'),
         ],
-        onTap: (index) {
-          setState(() {
-            _selectedIndex = index;
-            _pageController.jumpToPage(index);
-          });
-        },
+        onTap: _pageController.jumpToPage,
       ),
       body: PageView(
         controller: _pageController,
+        onPageChanged: (index) => setState(() => _selectedIndex = index),
         children: [
-          HomePage(products: _products),
+          if (_catalogFailed)
+            Center(
+              child: OutlinedButton(
+                onPressed: _fetchProducts,
+                child: const Text('Catalog unavailable. Try again'),
+              ),
+            )
+          else
+            HomePage(products: _products),
           ShoppingCart(products: _products),
           const UsersList(),
         ],
